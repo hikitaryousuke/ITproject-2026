@@ -3,6 +3,7 @@ import path from 'path';
 import { pool } from './db';
 import { todoRouter } from './src/apps/todo/todoRouter';
 import { aiApiRouter } from './src/apps/ai/aiRouter';
+import { aiV2ApiRouter } from './src/apps/ai/v2/aiV2Router';
 
 export const app = express();
 const port: number = Number(process.env.PORT) || 3000;
@@ -31,6 +32,10 @@ app.get('/ai', (_req: Request, res: Response): void => {
   res.render('ai/index');
 });
 
+app.get(['/ai/v2', '/ai/v2/'], (_req: Request, res: Response): void => {
+  res.render('ai/v2/index');
+});
+
 // ------------------------------
 // APIルーティング
 // ------------------------------
@@ -50,6 +55,7 @@ app.get('/api/db-check', async (_req: Request, res: Response): Promise<void> => 
 });
 
 app.use('/api/v1/todos', todoRouter);
+app.use('/api/ai/v2', aiV2ApiRouter);
 app.use('/api/ai', aiApiRouter);
 
 // ------------------------------
