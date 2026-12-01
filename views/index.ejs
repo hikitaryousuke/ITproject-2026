@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITproject-2026 ポータル</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-10 px-4">
+  <div class="max-w-2xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">ITproject-2026</h1>
+      <p class="text-sm text-slate-500 mt-1">Express + TypeScript + Neon + Gemini 実習アプリケーション</p>
+    </div>
+
+    <div class="grid gap-3">
+      <a href="/todo" class="block rounded-lg border border-slate-200 p-4 hover:border-blue-400 hover:bg-blue-50/40 transition">
+        <div class="font-semibold text-slate-900">TODOアプリ (V1)</div>
+        <div class="text-xs text-slate-500 mt-0.5">/todo ・ REST API: /api/v1/todos</div>
+      </a>
+
+      <a href="/ai" class="block rounded-lg border border-slate-200 p-4 hover:border-blue-400 hover:bg-blue-50/40 transition">
+        <div class="font-semibold text-slate-900">AIに質問するアプリ (V1)</div>
+        <div class="text-xs text-slate-500 mt-0.5">/ai ・ 単発質問と履歴保存 (/api/ai/questions)</div>
+      </a>
+
+      <a href="/ai/v2/" class="block rounded-lg border border-blue-200 bg-blue-50/30 p-4 hover:border-blue-500 hover:bg-blue-50 transition">
+        <div class="font-semibold text-blue-900">AIに質問するアプリ (V2)</div>
+        <div class="text-xs text-blue-700 mt-0.5">/ai/v2/ ・ 会話継続・話題別切替 (/api/ai/v2/conversations)</div>
+      </a>
+
+      <a href="/api/db-check" class="block rounded-lg border border-slate-200 p-4 hover:border-slate-400 transition">
+        <div class="font-semibold text-slate-900">DB接続確認 API</div>
+        <div class="text-xs text-slate-500 mt-0.5">/api/db-check</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

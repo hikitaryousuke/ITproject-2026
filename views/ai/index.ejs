@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIに質問するアプリ V1 | ITproject-2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-8 px-4">
+  <div class="max-w-3xl mx-auto space-y-6">
+    <nav class="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+      <a href="/" class="hover:text-blue-600 underline">TOP</a>
+      <a href="/todo" class="hover:text-blue-600 underline">TODOアプリ (V1)</a>
+      <span class="font-semibold text-slate-900">AI質問アプリ (V1)</span>
+      <a href="/ai/v2/" class="hover:text-blue-600 underline">AI質問アプリ (V2)</a>
+    </nav>
+
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">AIに質問するアプリ V1</h1>
+        <p class="text-sm text-slate-500 mt-1">単発の質問を送信し、Geminiの回答と履歴を保存します（架空データのみ使用）。</p>
+      </div>
+
+      <div id="ai-v1-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+
+      <form id="ai-v1-form" class="space-y-3">
+        <div>
+          <label for="ai-v1-prompt" class="block text-sm font-semibold text-slate-700 mb-1">質問内容（1〜2,000文字）</label>
+          <textarea
+            id="ai-v1-prompt"
+            rows="3"
+            placeholder="AIへの質問を入力してください"
+            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-between">
+          <span id="ai-v1-status" class="text-xs text-slate-500">待機中</span>
+          <button
+            id="ai-v1-submit"
+            type="submit"
+            class="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            質問を送信
+          </button>
+        </div>
+      </form>
+
+      <div class="border-t border-slate-200 pt-5 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">保存済み履歴（最新20件）</h2>
+        <p id="ai-v1-empty" class="hidden text-sm text-slate-500 py-4 text-center">まだ質問履歴がありません</p>
+        <div id="ai-v1-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/ai/ai.js"></script>
+</body>
+</html>
