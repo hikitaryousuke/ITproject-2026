@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIに質問するアプリ V2 | ITproject-2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-6 px-4">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <nav class="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+      <a href="/" class="hover:text-blue-600 underline">TOP</a>
+      <a href="/todo" class="hover:text-blue-600 underline">TODOアプリ (V1)</a>
+      <a href="/ai" class="hover:text-blue-600 underline">AI質問アプリ (V1)</a>
+      <span class="font-semibold text-slate-900">AI質問アプリ (V2：話題別・会話継続)</span>
+    </nav>
+
+    <header class="bg-white rounded-xl border border-slate-200 shadow-sm px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">AIに質問するアプリ V2</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+          話題ごとに会話を作成・切り替え、直近5往復の文脈を引き継いで質問できます（表示は最新20往復・架空データのみ使用）。
+        </p>
+      </div>
+      <span id="v2-global-status" class="inline-flex items-center self-start sm:self-auto rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+        待機中
+      </span>
+    </header>
+
+    <div id="v2-error-banner" class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- 左ペイン：新規会話作成 & 会話一覧 -->
+      <aside class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5 h-fit">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 mb-2">新しい会話を作成</h2>
+          <form id="v2-create-form" class="space-y-2.5">
+            <input
+              id="v2-title-input"
+              type="text"
+              placeholder="会話名（1〜50文字、例：旅行計画A）"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            />
+            <button
+              id="v2-create-btn"
+              type="submit"
+              class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              会話を作成
+            </button>
+          </form>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base font-bold text-slate-900">会話一覧</h2>
+            <button
+              id="v2-refresh-btn"
+              type="button"
+              class="text-xs text-blue-600 hover:underline disabled:opacity-50"
+            >
+              再取得
+            </button>
+          </div>
+          <p id="v2-conv-empty" class="hidden text-xs text-slate-500 py-4 text-center">
+            まだ会話がありません。上から作成してください。
+          </p>
+          <ul id="v2-conv-list" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></ul>
+        </div>
+      </aside>
+
+      <!-- 右ペイン：選択中の会話履歴 & 追加質問フォーム -->
+      <main class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col min-h-[520px]">
+        <div class="border-b border-slate-200 pb-3 mb-4 flex items-center justify-between gap-2">
+          <div>
+            <h2 id="v2-active-title" class="text-lg font-bold text-slate-900">会話が選択されていません</h2>
+            <p id="v2-active-meta" class="text-xs text-slate-500 mt-0.5">
+              左の一覧から会話を選ぶか、新しい会話を作成してください。
+            </p>
+          </div>
+        </div>
+
+        <div id="v2-turns-container" class="flex-1 space-y-4 overflow-y-auto max-h-[420px] pr-1 mb-4">
+          <p id="v2-turns-placeholder" class="text-sm text-slate-500 py-10 text-center">
+            会話を選択すると、ここに最新20往復が古い順で表示されます。
+          </p>
+          <div id="v2-turns-list" class="space-y-4"></div>
+        </div>
+
+        <form id="v2-turn-form" class="border-t border-slate-200 pt-4 space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="v2-prompt-input" class="text-sm font-semibold text-slate-700">
+                追加の質問（1〜2,000文字）
+              </label>
+              <span id="v2-prompt-count" class="text-xs text-slate-500">0 / 2,000</span>
+            </div>
+            <textarea
+              id="v2-prompt-input"
+              rows="3"
+              placeholder="選択中の会話でAIに送る質問を入力してください"
+              disabled
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none disabled:bg-slate-100"
+            ></textarea>
+          </div>
+          <div class="flex items-center justify-end">
+            <button
+              id="v2-send-btn"
+              type="submit"
+              disabled
+              class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              質問を送信
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <script src="/ai/v2/aiV2.js"></script>
+</body>
+</html>
