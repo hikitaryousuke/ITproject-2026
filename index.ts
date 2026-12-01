@@ -1,12 +1,31 @@
 import express, { NextFunction, Request, Response } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { pool } from './db';
 import { todoRouter } from './src/apps/todo/todoRouter';
 import { aiApiRouter } from './src/apps/ai/aiRouter';
 import { aiV2ApiRouter } from './src/apps/ai/v2/aiV2Router';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const ejs = require('ejs') as {
+  renderFile: Parameters<ReturnType<typeof express>['engine']>[1];
+};
+
 export const app = express();
 const port: number = Number(process.env.PORT) || 3000;
+
+// Vercel Serverless ビルド時に EJS テンプレートを同梱対象として認識させる
+const bundledViewFiles = [
+  path.join(__dirname, 'views', 'index.ejs'),
+  path.join(__dirname, 'views', 'todo', 'index.ejs'),
+  path.join(__dirname, 'views', 'ai', 'index.ejs'),
+  path.join(__dirname, 'views', 'ai', 'v2', 'index.ejs'),
+];
+void bundledViewFiles.map((file) => fs.existsSync(file));
+
+const viewsDir = fs.existsSync(path.join(__dirname, 'views'))
+  ? path.join(__dirname, 'views')
+  : path.join(process.cwd(), 'views');
 
 // ------------------------------
 // Expressの基本設定
@@ -14,8 +33,9 @@ const port: number = Number(process.env.PORT) || 3000;
 app.use(express.json({ limit: 16 * 1024 })); // JSON本文は16 KiB以内
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(process.cwd(), 'public')));
+app.engine('ejs', ejs.renderFile);
 app.set('view engine', 'ejs');
-app.set('views', path.join(process.cwd(), 'views'));
+app.set('views', viewsDir);
 
 // ------------------------------
 // 画面ルーティング
